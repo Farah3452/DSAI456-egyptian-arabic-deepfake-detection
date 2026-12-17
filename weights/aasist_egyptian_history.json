@@ -1,0 +1,48 @@
+{
+ "args": {
+  "model": "aasist",
+  "data": "/home/user/data",
+  "out": "weights/aasist_egyptian.pth",
+  "epochs": 3,
+  "bs": 16,
+  "lr": 5e-05,
+  "train_samp": 32000,
+  "init": "weights/aasist_asvspoof19_pretrained.pth",
+  "seed": 1234,
+  "threads": 4,
+  "patience": 2,
+  "max_train": 1200
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 2.937543203433355,
+   "train_acc": 0.6791666666666667,
+   "val_loss": 0.6366140379282426,
+   "val_eer": 0.05823293172690762,
+   "val_acc": 0.8594377510040161,
+   "sec": 499.67180156707764
+  },
+  {
+   "epoch": 2,
+   "train_loss": 1.33480930685997,
+   "train_acc": 0.7516666666666667,
+   "val_loss": 0.5499355918073271,
+   "val_eer": 0.0923694779116466,
+   "val_acc": 0.8755020080321285,
+   "sec": 503.3199362754822
+  },
+  {
+   "epoch": 3,
+   "train_loss": 1.304956191231807,
+   "train_acc": 0.7366666666666667,
+   "val_loss": 0.38810473644589805,
+   "val_eer": 0.07429718875502009,
+   "val_acc": 0.8955823293172691,
+   "sec": 491.854287147522
+  }
+ ],
+ "best_val_eer": 0.07429718875502009,
+ "best_val_loss": 0.38810473644589805,
+ "val_threshold": -3.7797484397888184
+}
