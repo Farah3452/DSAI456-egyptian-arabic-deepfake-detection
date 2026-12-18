@@ -1,0 +1,7 @@
+#!/bin/sh
+# Start the Egyptian VoiceGuard web demo. Open http://localhost:8501 in your browser
+# (0.0.0.0 is only the address the server listens on inside the container).
+echo "Egyptian VoiceGuard is starting... open http://localhost:8501 in your browser"
+exec streamlit run /app/app/app.py --server.address=0.0.0.0 --server.port=8501 \
+     --server.headless=true --browser.gatherUsageStats=false \
+     --browser.serverAddress=localhost --browser.serverPort=8501 "$@"
