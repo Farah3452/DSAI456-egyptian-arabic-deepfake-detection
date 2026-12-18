@@ -3,6 +3,8 @@ Egyptian Arabic test sets, print the metrics, the training curves and an error a
 figures + JSON to the results folder.
 
     python -m dfd.evaluate [--data data] [--out results]
+
+The container runs dfd.run, which wraps this with /data and /out handling and writes report.html.
 """
 import argparse
 import json
@@ -76,7 +78,7 @@ def cap(df, n, seed=0):
     return pd.concat([g.sample(min(len(g), n), random_state=seed) for _, g in df.groupby("generator")])
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=os.path.join(ROOT, "data"))
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
@@ -84,10 +86,11 @@ def main():
                     help="AASIST and XLS-R cost ~0.2-0.3 s/clip on CPU; evaluate them on this many clips per generator")
     ap.add_argument("--threads", type=int, default=int(os.environ.get("THREADS", 4)))
     ap.add_argument("--skip_aasist", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     t_start = time.time()
     set_seed(1234); torch.set_num_threads(a.threads)
-    os.makedirs(a.out, exist_ok=True)
+    figs = os.path.join(a.out, "figures")
+    os.makedirs(figs, exist_ok=True)
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 
     m = load_manifest(a.data)
@@ -117,7 +120,7 @@ def main():
     axes[0].set(xlabel="epoch", ylabel="cross-entropy", title="Loss")
     axes[1].set(xlabel="epoch", ylabel="EER (%)", title="Validation EER (ArTST fakes, unseen speakers)")
     for ax in axes: ax.legend(fontsize=8); ax.grid(alpha=.3)
-    fig.tight_layout(); fig.savefig(os.path.join(a.out, "training_curves.png"), dpi=120); plt.close(fig)
+    fig.tight_layout(); fig.savefig(os.path.join(figs, "training_curves.png"), dpi=120); plt.close(fig)
 
     # ------------------------------------------------------------------ evaluation
     hr("Test results (EER: lower is better; 95% bootstrap CI)")
@@ -202,7 +205,7 @@ def main():
     for g, d in both.groupby("generator"):
         ax.hist(d.score, bins=40, alpha=.5, density=True, label=g)
     ax.set(xlabel="score (logit real - logit fake)", ylabel="density", title=f"Test score distributions: {main_name}")
-    ax.legend(); fig.tight_layout(); fig.savefig(os.path.join(a.out, "score_distributions.png"), dpi=120); plt.close(fig)
+    ax.legend(); fig.tight_layout(); fig.savefig(os.path.join(figs, "score_distributions.png"), dpi=120); plt.close(fig)
 
     # Grad-CAM heatmaps: one example per generator
     model = load("lcnn", os.path.join(W, MODELS[0][2]))
@@ -218,7 +221,7 @@ def main():
         ax.set_yticks([]); ax.set_xlabel("frame (10 ms)", fontsize=8)
         nf = feat.shape[0] // 3
         cam_time[r.generator] = cam[:nf].mean(), cam[nf:].mean()
-    fig.tight_layout(); fig.savefig(os.path.join(a.out, "gradcam_examples.png"), dpi=110); plt.close(fig)
+    fig.tight_layout(); fig.savefig(os.path.join(figs, "gradcam_examples.png"), dpi=110); plt.close(fig)
     print("\nGrad-CAM: share of 'fake' evidence on static LFCCs vs. deltas, per example:")
     for g, (st, dl) in cam_time.items():
         print(f"  {g:10s} static {st:.2f}  deltas {dl:.2f}")
@@ -229,6 +232,7 @@ def main():
     hr()
     print(f"Figures and metrics written to {a.out}/ (mount it with -v to keep them).")
     print(f"Total evaluation time: {time.time() - t_start:.0f} s")
+    return results, {k: len(d) for k, d in sets.items()}
 
 
 if __name__ == "__main__":

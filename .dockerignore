@@ -4,3 +4,6 @@ data/*
 !data/test
 !data/manifest.csv
 results/*
+sample_data
+sample_out
+*.zip
